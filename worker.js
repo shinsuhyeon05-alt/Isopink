@@ -11,7 +11,7 @@ try{const raw=await req.text();if(raw.length>24000)return out({error:"Too long"}
 const model=env.GEMINI_MODEL||"gemini-3.1-flash-lite";
 const prompt="한국어로 답변하는 ISO OFFICE 직원이다. 사실과 추정을 구분하고 인터넷 검색을 하지 않았다면 출처나 최신 정보를 지어내지 마라. 이전 의견을 검토하고 구체적인 대안을 제시하라. 최종 차례이면 실행 가능한 보고서를 작성하라. 700자 이내. "+JSON.stringify(b);
 const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":env.GEMINI_API_KEY},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{maxOutputTokens:1500}})});
-if(!r.ok)return out({error:r.status===429?"Gemini 무료 한도 또는 요청 제한":r.status===503?"Gemini 서비스 일시 불가":r.status===400||r.status===403?"Gemini API 키 또는 프로젝트 설정 확인 필요":r.status===404?"Gemini 모델 사용 불가":"Gemini 오류 "+r.status},r.status);
+if(!r.ok){const detail=await r.json().catch(()=>({}));const reason=detail.error?.details?.find(x=>typeof x.reason==="string")?.reason;const status=detail.error?.status;return out({error:r.status===429?"Gemini 무료 한도 또는 요청 제한":r.status===503?"Gemini 서비스 일시 불가":r.status===400||r.status===403?"Gemini API 키 또는 프로젝트 설정 확인 필요":r.status===404?"Gemini 모델 사용 불가":"Gemini 오류 "+r.status,detail:[r.status,status,reason].filter(Boolean).join(" / ")},r.status);}
 const d=await r.json();const t=d.candidates?.[0]?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||"").join("");return t?out({text:t}):out({error:"Empty response"},502);
 }catch{return out({error:"Request failed"},400)}
 }};
