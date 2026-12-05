@@ -1,5 +1,6 @@
 {
   "name": "isopink",
   "main": "worker.js",
-  "compatibility_date": "2026-11-29"
+  "compatibility_date": "2026-11-29",
+  "keep_vars": true
 }
